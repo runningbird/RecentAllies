@@ -1,0 +1,9 @@
+## Interface: 110002
+## Title: Recent Allies
+## Notes: Track and add notes to your recent allies
+## Author: YourName
+## Version: 1.0.0
+## SavedVariables: RecentAlliesDB
+
+RecentAllies.xml
+RecentAllies.lua

@@ -1,0 +1,296 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/">
+    
+    <!-- Main Frame -->
+    <Frame name="RecentAlliesMainFrame" parent="UIParent" frameStrata="DIALOG" movable="true" enableMouse="true" hidden="true">
+        <Size x="600" y="500"/>
+        <Anchors>
+            <Anchor point="CENTER"/>
+        </Anchors>
+        <Backdrop bgFile="Interface\DialogFrame\UI-DialogBox-Background" edgeFile="Interface\DialogFrame\UI-DialogBox-Border" tile="true">
+            <BackgroundInsets left="11" right="12" top="12" bottom="11"/>
+            <TileSize val="32"/>
+            <EdgeSize val="32"/>
+        </Backdrop>
+        
+        <Layers>
+            <Layer level="ARTWORK">
+                <FontString name="$parentTitle" inherits="GameFontNormalLarge" text="Recent Allies">
+                    <Anchors>
+                        <Anchor point="TOP" relativePoint="TOP">
+                            <Offset x="0" y="-20"/>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        
+        <Frames>
+            <!-- Close Button -->
+            <Button name="$parentCloseButton" inherits="UIPanelCloseButton">
+                <Anchors>
+                    <Anchor point="TOPRIGHT">
+                        <Offset x="-5" y="-5"/>
+                    </Anchor>
+                </Anchors>
+                <Scripts>
+                    <OnClick>
+                        self:GetParent():Hide()
+                    </OnClick>
+                </Scripts>
+            </Button>
+            
+            <!-- Scroll Frame -->
+            <ScrollFrame name="RecentAlliesScrollFrame" inherits="HybridScrollFrameTemplate">
+                <Size x="560" y="400"/>
+                <Anchors>
+                    <Anchor point="TOP" relativePoint="TOP">
+                        <Offset x="0" y="-60"/>
+                    </Anchor>
+                </Anchors>
+                <Frames>
+                    <Slider name="$parentScrollBar" inherits="HybridScrollBarTemplate">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" relativePoint="TOPRIGHT">
+                                <Offset x="1" y="-16"/>
+                            </Anchor>
+                            <Anchor point="BOTTOMLEFT" relativePoint="BOTTOMRIGHT">
+                                <Offset x="1" y="12"/>
+                            </Anchor>
+                        </Anchors>
+                    </Slider>
+                </Frames>
+                <Scripts>
+                    <OnLoad>
+                        self.update = RecentAllies_UpdateList
+                        HybridScrollFrame_CreateButtons(self, "RecentAlliesEntryTemplate", 0, -1)
+                    </OnLoad>
+                </Scripts>
+            </ScrollFrame>
+            
+            <!-- Clear All Button -->
+            <Button name="$parentClearButton" inherits="UIPanelButtonTemplate" text="Clear All">
+                <Size x="100" y="25"/>
+                <Anchors>
+                    <Anchor point="BOTTOMLEFT">
+                        <Offset x="20" y="20"/>
+                    </Anchor>
+                </Anchors>
+                <Scripts>
+                    <OnClick>
+                        RecentAlliesDB.allies = {}
+                        RecentAllies_UpdateList()
+                    </OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+        
+        <Scripts>
+            <OnLoad>
+                self:RegisterForDrag("LeftButton")
+            </OnLoad>
+            <OnDragStart>
+                self:StartMoving()
+            </OnDragStart>
+            <OnDragStop>
+                self:StopMovingOrSizing()
+            </OnDragStop>
+            <OnShow>
+                RecentAllies_UpdateList()
+            </OnShow>
+        </Scripts>
+    </Frame>
+    
+    <!-- Entry Button Template -->
+    <Button name="RecentAlliesEntryTemplate" virtual="true">
+        <Size x="540" y="40"/>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentBG">
+                    <Anchors>
+                        <Anchor point="TOPLEFT"/>
+                        <Anchor point="BOTTOMRIGHT"/>
+                    </Anchors>
+                    <Color r="0.1" g="0.1" b="0.1" a="0.5"/>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK">
+                <FontString name="$parentName" inherits="GameFontNormal" justifyH="LEFT">
+                    <Size x="180" y="0"/>
+                    <Anchors>
+                        <Anchor point="LEFT">
+                            <Offset x="10" y="0"/>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <FontString name="$parentNote" inherits="GameFontNormalSmall" justifyH="LEFT">
+                    <Size x="250" y="0"/>
+                    <Anchors>
+                        <Anchor point="LEFT" relativePoint="RIGHT" relativeTo="$parentName">
+                            <Offset x="10" y="0"/>
+                        </Anchor>
+                    </Anchors>
+                    <Color r="0.7" g="0.7" b="0.7"/>
+                </FontString>
+                <FontString name="$parentLastSeen" inherits="GameFontNormalSmall" justifyH="RIGHT">
+                    <Size x="70" y="0"/>
+                    <Anchors>
+                        <Anchor point="RIGHT">
+                            <Offset x="-10" y="0"/>
+                        </Anchor>
+                    </Anchors>
+                    <Color r="0.5" g="0.5" b="0.5"/>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad>
+                self.name = _G[self:GetName().."Name"]
+                self.note = _G[self:GetName().."Note"]
+                self.lastSeen = _G[self:GetName().."LastSeen"]
+            </OnLoad>
+            <OnClick>
+                if self.data then
+                    RecentAllies_ShowEditDialog(self.data)
+                end
+            </OnClick>
+            <OnEnter>
+                _G[self:GetName().."BG"]:SetColorTexture(0.2, 0.2, 0.2, 0.8)
+            </OnEnter>
+            <OnLeave>
+                _G[self:GetName().."BG"]:SetColorTexture(0.1, 0.1, 0.1, 0.5)
+            </OnLeave>
+        </Scripts>
+    </Button>
+    
+    <!-- Edit Dialog Frame -->
+    <Frame name="RecentAlliesEditFrame" parent="UIParent" frameStrata="FULLSCREEN_DIALOG" movable="true" enableMouse="true" hidden="true">
+        <Size x="400" y="250"/>
+        <Anchors>
+            <Anchor point="CENTER"/>
+        </Anchors>
+        <Backdrop bgFile="Interface\DialogFrame\UI-DialogBox-Background" edgeFile="Interface\DialogFrame\UI-DialogBox-Border" tile="true">
+            <BackgroundInsets left="11" right="12" top="12" bottom="11"/>
+            <TileSize val="32"/>
+            <EdgeSize val="32"/>
+        </Backdrop>
+        
+        <Layers>
+            <Layer level="ARTWORK">
+                <FontString name="$parentTitle" inherits="GameFontNormalLarge" text="Edit Note">
+                    <Anchors>
+                        <Anchor point="TOP">
+                            <Offset x="0" y="-20"/>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <FontString name="$parentNameLabel" inherits="GameFontNormal" text="Player:">
+                    <Anchors>
+                        <Anchor point="TOPLEFT">
+                            <Offset x="25" y="-60"/>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <FontString name="$parentNameText" inherits="GameFontHighlight" justifyH="LEFT">
+                    <Size x="300" y="0"/>
+                    <Anchors>
+                        <Anchor point="LEFT" relativePoint="RIGHT" relativeTo="$parentNameLabel">
+                            <Offset x="10" y="0"/>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <FontString name="$parentNoteLabel" inherits="GameFontNormal" text="Note:">
+                    <Anchors>
+                        <Anchor point="TOPLEFT">
+                            <Offset x="25" y="-95"/>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        
+        <Frames>
+            <!-- Close Button -->
+            <Button name="$parentCloseButton" inherits="UIPanelCloseButton">
+                <Anchors>
+                    <Anchor point="TOPRIGHT">
+                        <Offset x="-5" y="-5"/>
+                    </Anchor>
+                </Anchors>
+                <Scripts>
+                    <OnClick>
+                        self:GetParent():Hide()
+                    </OnClick>
+                </Scripts>
+            </Button>
+            
+            <!-- Note EditBox -->
+            <EditBox name="$parentNoteEditBox" inherits="InputBoxTemplate" autoFocus="false" multiLine="true">
+                <Size x="350" y="80"/>
+                <Anchors>
+                    <Anchor point="TOPLEFT">
+                        <Offset x="25" y="-115"/>
+                    </Anchor>
+                </Anchors>
+                <Scripts>
+                    <OnEscapePressed>
+                        self:GetParent():Hide()
+                    </OnEscapePressed>
+                    <OnEnterPressed>
+                        RecentAllies_SaveNote()
+                    </OnEnterPressed>
+                </Scripts>
+            </EditBox>
+            
+            <!-- Save Button -->
+            <Button name="$parentSaveButton" inherits="UIPanelButtonTemplate" text="Save">
+                <Size x="100" y="25"/>
+                <Anchors>
+                    <Anchor point="BOTTOM">
+                        <Offset x="-55" y="20"/>
+                    </Anchor>
+                </Anchors>
+                <Scripts>
+                    <OnClick>
+                        RecentAllies_SaveNote()
+                    </OnClick>
+                </Scripts>
+            </Button>
+            
+            <!-- Delete Button -->
+            <Button name="$parentDeleteButton" inherits="UIPanelButtonTemplate" text="Delete">
+                <Size x="100" y="25"/>
+                <Anchors>
+                    <Anchor point="BOTTOM">
+                        <Offset x="55" y="20"/>
+                    </Anchor>
+                </Anchors>
+                <Scripts>
+                    <OnClick>
+                        local frame = self:GetParent()
+                        if frame.currentAlly then
+                            RecentAllies_DeleteAlly(frame.currentAlly)
+                        end
+                    </OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+        
+        <Scripts>
+            <OnLoad>
+                self:RegisterForDrag("LeftButton")
+                self.nameText = _G[self:GetName().."NameText"]
+                self.noteEditBox = _G[self:GetName().."NoteEditBox"]
+            </OnLoad>
+            <OnDragStart>
+                self:StartMoving()
+            </OnDragStart>
+            <OnDragStop>
+                self:StopMovingOrSizing()
+            </OnDragStop>
+            <OnShow>
+                self.noteEditBox:SetFocus()
+            </OnShow>
+        </Scripts>
+    </Frame>
+    
+</Ui>
