@@ -1,7 +1,8 @@
-## Interface: 110002
+## Interface: 110207
+## X-Min-Interface: 110207
 ## Title: Recent Allies
 ## Notes: Track and add notes to your recent allies
-## Author: YourName
+## Author: Jason Burch
 ## Version: 1.0.0
 ## SavedVariables: RecentAlliesDB
 
